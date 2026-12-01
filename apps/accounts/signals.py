@@ -1,0 +1,21 @@
+from django.contrib.auth import get_user_model
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+
+from apps.accounts.models import UserProfile
+
+User = get_user_model()
+
+
+@receiver(post_save, sender=User)
+def create_or_update_user_profile(sender, instance, created, **kwargs):
+    """Автоматически создаёт профиль при регистрации пользователя."""
+    if created:
+        default_role = (
+            UserProfile.Role.ADMIN
+            if instance.is_superuser
+            else UserProfile.Role.PARTICIPANT
+        )
+        UserProfile.objects.create(user=instance, role=default_role)
+    elif not hasattr(instance, 'profile'):
+        UserProfile.objects.create(user=instance)

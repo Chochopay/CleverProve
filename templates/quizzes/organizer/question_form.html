@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_edit %}Редактирование вопроса{% else %}Новый вопрос{% endif %} — CleverProve{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h1 class="h4 mb-0">
+                    {% if is_edit %}Редактирование вопроса{% else %}Добавление вопроса{% endif %}
+                    <small class="text-muted">— {{ quiz.title }}</small>
+                </h1>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if q_form.non_field_errors %}
+                        <div class="alert alert-danger">{{ q_form.non_field_errors }}</div>
+                    {% endif %}
+                    {% if c_formset.non_form_errors %}
+                        <div class="alert alert-danger">{{ c_formset.non_form_errors }}</div>
+                    {% endif %}
+
+                    <h2 class="h6 text-uppercase text-muted mb-3">Параметры вопроса</h2>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <label class="form-label" for="{{ q_form.order.id_for_label }}">{{ q_form.order.label }}</label>
+                            {{ q_form.order }}
+                            {% if q_form.order.errors %}<div class="text-danger small mt-1">{{ q_form.order.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="{{ q_form.points.id_for_label }}">{{ q_form.points.label }}</label>
+                            {{ q_form.points }}
+                            {% if q_form.points.errors %}<div class="text-danger small mt-1">{{ q_form.points.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="{{ q_form.question_type.id_for_label }}">{{ q_form.question_type.label }}</label>
+                            {{ q_form.question_type }}
+                            {% if q_form.question_type.errors %}<div class="text-danger small mt-1">{{ q_form.question_type.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="{{ q_form.difficulty.id_for_label }}">{{ q_form.difficulty.label }}</label>
+                            {{ q_form.difficulty }}
+                            {% if q_form.difficulty.errors %}<div class="text-danger small mt-1">{{ q_form.difficulty.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ q_form.text.id_for_label }}">{{ q_form.text.label }}</label>
+                            {{ q_form.text }}
+                            {% if q_form.text.errors %}<div class="text-danger small mt-1">{{ q_form.text.errors|join:", " }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <h2 class="h6 text-uppercase text-muted mb-3">Варианты ответа</h2>
+                    {{ c_formset.management_form }}
+                    <div class="table-responsive mb-3">
+                        <table class="table table-bordered align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Текст варианта</th>
+                                    <th style="width: 140px;" class="text-center">Правильный</th>
+                                    <th style="width: 100px;" class="text-center">Удалить</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for c_form in c_formset %}
+                                <tr>
+                                    <td>
+                                        {{ c_form.id }}
+                                        {{ c_form.text }}
+                                        {% if c_form.text.errors %}
+                                            <div class="text-danger small mt-1">{{ c_form.text.errors|join:", " }}</div>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        {{ c_form.is_correct }}
+                                    </td>
+                                    <td class="text-center">
+                                        {% if c_form.instance.pk %}{{ c_form.DELETE }}{% else %}—{% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'quizzes:organizer_quiz_manage' slug=quiz.slug %}" class="btn btn-outline-secondary">Отмена</a>
+                        <button type="submit" class="btn btn-primary">Сохранить вопрос</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

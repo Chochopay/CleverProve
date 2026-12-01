@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Управление: {{ quiz.title }} — CleverProve{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h1 class="h3 mb-1">{{ quiz.title }}</h1>
+        <div class="d-flex gap-2 align-items-center">
+            <span class="badge bg-secondary">{{ quiz.get_status_display }}</span>
+            <span class="text-muted small">Таймер: {{ quiz.time_limit_seconds }} с | Макс. баллов: {{ total_points }}</span>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'quizzes:organizer_quiz_edit' slug=quiz.slug %}" class="btn btn-outline-secondary">Настройки викторины</a>
+        <a href="{% url 'quizzes:organizer_question_create' slug=quiz.slug %}" class="btn btn-primary">+ Добавить вопрос</a>
+    </div>
+</div>
+
+{% for question in questions %}
+<div class="card shadow-sm mb-3">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <div>
+            <span class="badge bg-dark me-2">#{{ question.order }}</span>
+            <span class="badge bg-light text-dark border">{{ question.get_question_type_display }}</span>
+            <span class="badge bg-light text-dark border">{{ question.get_difficulty_display }}</span>
+            <span class="badge bg-info text-dark">{{ question.points }} б.</span>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'quizzes:organizer_question_edit' slug=quiz.slug question_id=question.id %}"
+               class="btn btn-sm btn-outline-primary">Изменить</a>
+            <a href="{% url 'quizzes:organizer_question_delete' slug=quiz.slug question_id=question.id %}"
+               class="btn btn-sm btn-outline-danger">Удалить</a>
+        </div>
+    </div>
+    <div class="card-body">
+        <p class="fw-semibold mb-2">{{ question.text }}</p>
+        <ul class="list-group list-group-flush">
+            {% for choice in question.choices.all %}
+            <li class="list-group-item d-flex justify-content-between align-items-center py-1">
+                <span>{{ choice.text }}</span>
+                {% if choice.is_correct %}
+                    <span class="badge bg-success">Правильный</span>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% empty %}
+<div class="alert alert-info">
+    В этой викторине пока нет вопросов. Нажмите «+ Добавить вопрос», чтобы наполнить её.
+</div>
+{% endfor %}
+
+<div class="mt-4">
+    <a href="{% url 'quizzes:organizer_quiz_list' %}" class="btn btn-outline-secondary">← Назад к списку викторин</a>
+</div>
+{% endblock %}

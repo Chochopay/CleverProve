@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Прохождение: {{ quiz.title }} — CleverProve{% endblock %}
+
+{% block content %}
+<div class="sticky-top bg-light pt-2 pb-3 mb-3 border-bottom" style="z-index: 1020;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h1 class="h4 mb-0">{{ quiz.title }}</h1>
+            <small class="text-muted">Ответьте на все вопросы до окончания таймера</small>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <div id="quiz-timer"
+                 class="badge fs-5 px-3 py-2 bg-primary"
+                 data-expires-at="{{ expires_at_iso }}"
+                 data-total-seconds="{{ quiz.time_limit_seconds }}">
+                --:--
+            </div>
+        </div>
+    </div>
+    <div id="timer-expired-alert" class="alert alert-danger mt-2 mb-0 d-none">
+        Время вышло! Отправляем ваши ответы на сервер...
+    </div>
+</div>
+
+<form id="quiz-attempt-form" method="post" action="{% url 'quizzes:attempt_runner' attempt_id=attempt.id %}">
+    {% csrf_token %}
+    {% for question in questions %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <span class="fw-bold">Вопрос {{ forloop.counter }} из {{ questions|length }}</span>
+            <div>
+                <span class="badge bg-light text-dark border">{{ question.get_difficulty_display }}</span>
+                <span class="badge bg-info text-dark">{{ question.points }} б.</span>
+            </div>
+        </div>
+        <div class="card-body">
+            <p class="fs-5 mb-3">{{ question.text }}</p>
+            <p class="small text-muted mb-2">
+                {% if question.question_type == 'single' %}
+                    Выберите один вариант ответа:
+                {% else %}
+                    Выберите один или несколько вариантов ответа:
+                {% endif %}
+            </p>
+
+            <div class="list-group">
+                {% for choice in question.choices.all %}
+                <label class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+                    {% if question.question_type == 'single' %}
+                        <input class="form-check-input mt-0" type="radio"
+                               name="question_{{ question.id }}" value="{{ choice.id }}">
+                    {% else %}
+                        <input class="form-check-input mt-0" type="checkbox"
+                               name="question_{{ question.id }}" value="{{ choice.id }}">
+                    {% endif %}
+                    <span>{{ choice.text }}</span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <div class="d-grid gap-2 d-md-flex justify-content-md-end mb-5">
+        <button type="submit" class="btn btn-success btn-lg px-5">Завершить и отправить ответы</button>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/timer.js' %}"></script>
+{% endblock %}

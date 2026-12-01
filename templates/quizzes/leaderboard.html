@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Рейтинг — CleverProve{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h1 class="h3 mb-1">
+            {% if selected_quiz %}
+                Рейтинг: {{ selected_quiz.title }}
+            {% else %}
+                Глобальный рейтинг участников
+            {% endif %}
+        </h1>
+        <p class="text-muted mb-0">Учитывается лучший результат каждого участника</p>
+    </div>
+</div>
+
+<div class="card card-body shadow-sm mb-4">
+    <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-5">
+            <input type="text" name="q" value="{{ search_query }}" class="form-control"
+                   placeholder="Поиск участника по логину...">
+        </div>
+        <div class="col-md-5">
+            <select class="form-select" onchange="if (this.value) { window.location.href = this.value; }">
+                <option value="{% url 'quizzes:global_leaderboard' %}" {% if not selected_quiz %}selected{% endif %}>
+                    Глобальный рейтинг (все викторины)
+                </option>
+                {% for q in published_quizzes %}
+                    <option value="{% url 'quizzes:quiz_leaderboard' slug=q.slug %}"
+                            {% if selected_quiz and selected_quiz.id == q.id %}selected{% endif %}>
+                        Викторина: {{ q.title }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-outline-primary">Фильтр</button>
+        </div>
+    </form>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th style="width: 70px;">Место</th>
+                    <th>Участник</th>
+                    {% if selected_quiz %}
+                        <th>Баллы</th>
+                        <th>Время</th>
+                        <th>Статус</th>
+                    {% else %}
+                        <th>Сумма баллов</th>
+                        <th>Пройдено викторин</th>
+                        <th>Суммарное время</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                <tr {% if user.is_authenticated and row.username == user.username %}class="table-primary"{% endif %}>
+                    <td class="fw-bold">#{{ row.rank }}</td>
+                    <td class="fw-semibold">{{ row.username }}</td>
+                    {% if selected_quiz %}
+                        <td><strong>{{ row.score }}</strong> / {{ row.max_possible_score }}</td>
+                        <td>{{ row.duration_seconds }} с</td>
+                        <td>{{ row.status_display }}</td>
+                    {% else %}
+                        <td><strong>{{ row.total_score }}</strong></td>
+                        <td>{{ row.quizzes_completed }}</td>
+                        <td>{{ row.total_duration }} с</td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">Пока нет результатов для отображения.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
