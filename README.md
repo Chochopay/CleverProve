@@ -34,9 +34,11 @@
 
 ---
 
-## 3. Пошаговая инструкция локального запуска
+## 3. Запуск проекта (2 способа)
 
-### Шаг 1. Клонирование и создание виртуального окружения
+### Способ 1. Локальный запуск (Python + venv)
+
+#### Шаг 1. Клонирование и создание виртуального окружения
 
 Windows (PowerShell):
 ```powershell
@@ -50,38 +52,71 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### Шаг 2. Установка зависимостей
+#### Шаг 2. Установка зависимостей
 ```bash
 pip install -r requirements.txt
 ```
 
-### Шаг 3. Настройка переменных окружения (`.env`)
+#### Шаг 3. Настройка переменных окружения (`.env`)
 Скопируйте `.env.example` в `.env` и при необходимости задайте свой `DJANGO_SECRET_KEY`:
 ```powershell
 Copy-Item .env.example .env
 ```
 
-### Шаг 4. Применение миграций и заполнение тестовыми данными (`seed_data`)
+#### Шаг 4. Применение миграций и заполнение тестовыми данными (`seed_data`)
 ```bash
 python manage.py migrate
 python manage.py seed_data
 ```
 
-Тестовые учётные записи, создаваемые командой `seed_data`:
-- **Администратор**: `admin` / `admin12345`
-- **Организаторы**: `organizer_ivan` / `org12345`, `organizer_elena` / `org12345`
-- **Участники**: `alice`, `bob`, `charlie`, `diana`, `evgeniy` / `user12345`
-
-### Шаг 5. Запуск сервера разработки
+#### Шаг 5. Запуск сервера разработки
 ```bash
 python manage.py runserver
 ```
 Приложение будет доступно по адресу `http://127.0.0.1:8000/`, панель администратора — `http://127.0.0.1:8000/admin/`.
 
-### Шаг 6. Запуск автоматизированных тестов
+#### Шаг 6. Запуск автоматизированных тестов
 ```bash
 python manage.py test
 ```
+
+---
+
+### Способ 2. Запуск через Docker Compose
+
+Предварительно установите Docker и Docker Compose (Docker Desktop на Windows/macOS).
+
+#### Шаг 1. Сборка и запуск контейнера
+```bash
+docker compose up --build
+```
+При старте контейнер автоматически:
+1. Применит миграции (`python manage.py migrate --noinput`).
+2. Заполнит базу тестовыми данными (`python manage.py seed_data`).
+3. Запустит сервер Django на `http://127.0.0.1:8000/`.
+
+База данных SQLite сохраняется в именованном Docker-томе `sqlite_data` (`/app/data/db.sqlite3`) и не пропадает при перезапуске контейнера.
+
+#### Шаг 2. Запуск тестов внутри контейнера
+```bash
+docker compose exec web python manage.py test
+```
+
+#### Шаг 3. Остановка контейнеров
+```bash
+docker compose down
+```
+Для полной очистки базы данных (удаление тома `sqlite_data`):
+```bash
+docker compose down -v
+```
+
+---
+
+### Тестовые учётные записи (`seed_data`)
+- **Администратор**: `admin` / `admin12345`
+- **Организаторы**: `organizer_ivan` / `org12345`, `organizer_elena` / `org12345`
+- **Участники**: `alice`, `bob`, `charlie`, `diana`, `evgeniy` / `user12345`
 
 ---
 
