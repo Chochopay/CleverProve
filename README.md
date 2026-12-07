@@ -95,7 +95,10 @@ docker compose up --build
 2. Заполнит базу тестовыми данными (`python manage.py seed_data`).
 3. Запустит сервер Django на `http://127.0.0.1:8000/`.
 
-База данных SQLite сохраняется в именованном Docker-томе `sqlite_data` (`/app/data/db.sqlite3`) и не пропадает при перезапуске контейнера.
+База данных SQLite и важные данные приложения сохраняются в именованных Docker-томах (`volumes`) и не пропадают при перезапуске контейнера:
+- `sqlite_data` (`/app/data/db.sqlite3`) — база данных SQLite;
+- `media_data` (`/app/media`) — загружаемые медиафайлы;
+- `static_data` (`/app/staticfiles`) — собранная статика.
 
 #### Шаг 2. Запуск тестов внутри контейнера
 ```bash

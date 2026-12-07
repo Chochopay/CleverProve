@@ -11,7 +11,11 @@ services:
       DJANGO_DB_PATH: /app/data/db.sqlite3
     volumes:
       - sqlite_data:/app/data
+      - media_data:/app/media
+      - static_data:/app/staticfiles
     restart: unless-stopped
 
 volumes:
   sqlite_data:
+  media_data:
+  static_data:
